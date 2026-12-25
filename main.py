@@ -1,7 +1,7 @@
 import os
 from datetime import date, datetime
 from pathlib import Path
-from secrets import compare_digest
+import auth
 from zoneinfo import ZoneInfo
 
 import psycopg
@@ -23,8 +23,11 @@ templates = Jinja2Templates(directory=ROOT / "templates")
 @app.middleware("http")
 async def protect(request, call_next):
     path = request.url.path
-    if path != "/login" and not path.startswith("/static/") and not request.session.get("user"):
-        return RedirectResponse("/login", 303)
+    if path not in ("/login", "/lupa-sandi") and not path.startswith("/static/"):
+        if (request.session.get("user") != "admin" or not request.session.get("revision")
+                or request.session["revision"] != await run_in_threadpool(auth.revision, db)):
+            request.session.clear()
+            return RedirectResponse("/login", 303)
     response = await call_next(request)
     response.headers["Cache-Control"] = "private, no-store"
     response.headers["X-Content-Type-Options"] = "nosniff"
@@ -46,11 +49,28 @@ def page(request, name, **context):
 
 @app.post("/login")
 def login(request: Request, username: str = Form(), password: str = Form()):
-    if username == "admin" and compare_digest(password.encode(), os.environ["ADMIN_PASSWORD"].encode()):
+    version = auth.authenticate(db, request, username, password)
+    if version:
         request.session.clear()
+        request.session["revision"] = version
         request.session["user"] = username
         return RedirectResponse("/", 303)
     return RedirectResponse("/login?error=1", 303)
+
+
+@app.get("/lupa-sandi")
+def forgot(request: Request):
+    return page(request, "lupa-sandi")
+
+
+@app.post("/lupa-sandi")
+def reset(request: Request, code: str = Form(""), password: str = Form(""),
+          confirmation: str = Form("")):
+    error = auth.recover(db, request, code.strip(), password, confirmation)
+    if error:
+        return page(request, "lupa-sandi", error=error)
+    request.session.clear()
+    return RedirectResponse("/login?reset=1", 303)
 
 
 @app.get("/logout")

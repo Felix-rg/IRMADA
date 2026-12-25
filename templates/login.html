@@ -57,6 +57,9 @@ Ikatan Remaja Masjid Daarul Muttaqin
 
 <div class="card login-card p-4">
 
+{% if request.query_params.get("reset") == "1" %}
+<div role="status" class="alert alert-success">Sandi berhasil diganti. Masuk dengan sandi baru.</div>
+{% endif %}
 {% if error %}
 
 <div class="alert alert-danger">
@@ -67,15 +70,16 @@ Username atau password salah
 
 <form method="post" action="/login">
 
-<input class="form-control mb-3" name="username" placeholder="Username">
+<input class="form-control mb-3" name="username" autocomplete="username" required placeholder="Username">
 
-<input class="form-control mb-3" type="password" name="password" placeholder="Password">
+<input class="form-control mb-3" type="password" name="password" autocomplete="current-password" required placeholder="Password">
 
 <button class="btn btn-primary w-100">
 Login
 </button>
 
 </form>
+<a class="text-center mt-3 text-success" href="/lupa-sandi">Lupa kata sandi?</a>
 
 </div>
 

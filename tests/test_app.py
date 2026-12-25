@@ -17,11 +17,23 @@ def test_app(tmp_path, monkeypatch):
     import main
     with main.db() as conn:
         conn.execute(Path("schema.sql").read_text())
+        conn.execute(Path("auth.sql").read_text())
     c = TestClient(main.app, base_url="https://testserver", follow_redirects=False)
     assert c.get("/login").status_code == 200
     assert c.get("/export_maal").status_code == 303
     assert c.post("/hapus_fitrah/1").status_code == 303
     assert c.post("/login", data=dict(username="admin",password="local-test")).headers["location"] == "/"
+    monkeypatch.setenv("RECOVERY_CODES", "test-recovery-1234567890")
+    other = TestClient(main.app, base_url="https://testserver", follow_redirects=False)
+    assert other.get("/lupa-sandi").status_code == 200
+    reset = dict(code="test-recovery-1234567890",password="test password 12345",confirmation="test password 12345")
+    assert "salah" in other.post("/lupa-sandi",data=reset | {"code":"wrong"}).text
+    assert "cocok" in other.post("/lupa-sandi",data=reset | {"confirmation":"different"}).text
+    assert other.post("/lupa-sandi",data=reset).headers["location"] == "/login?reset=1"
+    assert "sudah digunakan" in other.post("/lupa-sandi",data=reset).text
+    assert c.get("/laporan").headers["location"] == "/login"
+    assert c.post("/login",data=dict(username="admin",password="local-test")).headers["location"] == "/login?error=1"
+    assert c.post("/login",data=dict(username="admin",password=reset["password"])).headers["location"] == "/"
     common = dict(nama="=1+2",nik="0012345678901234",rt="01",rw="02",tanggal="2026-03-08",
                   alamat="lainnya",alamat_manual="Desa",kategori="perorangan",kecamatan="ABC")
     for table, extra in [
