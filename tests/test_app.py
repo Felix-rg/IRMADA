@@ -34,6 +34,19 @@ def test_app(tmp_path, monkeypatch):
     assert c.get("/laporan").headers["location"] == "/login"
     assert c.post("/login",data=dict(username="admin",password="local-test")).headers["location"] == "/login?error=1"
     assert c.post("/login",data=dict(username="admin",password=reset["password"])).headers["location"] == "/"
+    codes = [f"test-recovery-{i:010d}" for i in range(5)]
+    monkeypatch.setenv("RECOVERY_CODES", " ".join(codes))
+    assert not main.auth.parse_recovery_input(codes[0]+" wrong", codes)
+    assert not main.auth.parse_recovery_input("A"*24, codes)
+    assert main.auth.parse_recovery_input("".join(codes), codes) == codes
+    assert main.auth.parse_recovery_input(codes[1], codes) == [codes[1]]
+    pasted = 'RECOVERY_CODES="' + " ".join(codes) + '"'
+    assert other.post("/lupa-sandi",data=reset | {"code":pasted}).status_code == 303
+    assert "sudah digunakan" in other.post("/lupa-sandi",data=reset | {"code":codes[0]}).text
+    assert other.post("/lupa-sandi",data=reset | {"code":pasted}).status_code == 303
+    with main.db() as conn:
+        assert conn.execute("SELECT count(*) FROM used_recovery_codes").fetchone()[0] == 3
+    assert c.post("/login",data=dict(username="admin",password=reset["password"])).headers["location"] == "/"
     common = dict(nama="=1+2",nik="0012345678901234",rt="01",rw="02",tanggal="2026-03-08",
                   alamat="lainnya",alamat_manual="Desa",kategori="perorangan",kecamatan="ABC")
     for table, extra in [

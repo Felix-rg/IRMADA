@@ -60,6 +60,8 @@ def login(request: Request, username: str = Form(), password: str = Form()):
 
 @app.get("/lupa-sandi")
 def forgot(request: Request):
+    if not auth.recovery_codes():
+        return page(request, "lupa-sandi", error="Pemulihan belum dikonfigurasi. Hubungi pengelola IRMADA.")
     return page(request, "lupa-sandi")
 
 

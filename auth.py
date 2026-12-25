@@ -47,6 +47,26 @@ def authenticate(db, request, username, password):
             return version
 
 
+def recovery_codes():
+    codes = os.environ.get("RECOVERY_CODES", "").split()
+    if not codes or any(len(c) < 20 for c in codes):
+        return []
+    return codes
+
+
+def parse_recovery_input(raw, codes):
+    # Accept one token or the exact Vercel value, never arbitrary lists of guesses.
+    if len(raw) > 512:
+        return []
+    value = raw.strip().removeprefix("RECOVERY_CODES=").strip().strip(chr(34) + chr(39))
+    value = "".join(value.split())
+    if not value or not codes:
+        return []
+    if compare_digest(value.encode(), "".join(codes).encode()):
+        return codes
+    return [c for c in codes if compare_digest(value.encode(), c.encode())]
+
+
 def recover(db, request, code, password, confirmation):
     with db() as conn:
         key = limit(conn, request)
@@ -55,15 +75,21 @@ def recover(db, request, code, password, confirmation):
         if password != confirmation:
             return "Konfirmasi kata sandi belum cocok."
         invalid = "Kode pemulihan salah atau sudah digunakan."
-        codes = os.environ.get("RECOVERY_CODES", "").split()
-        if len(code) < 20 or not any(compare_digest(code.encode(), c.encode()) for c in codes):
-            return invalid
-        digest = hashlib.sha256(code.encode()).hexdigest()
-        used = conn.execute("""
-            INSERT INTO used_recovery_codes(digest) VALUES (%s)
-            ON CONFLICT DO NOTHING RETURNING digest
-        """, (digest,)).fetchone()
-        if not used:
+        codes = recovery_codes()
+        if not codes:
+            return "Pemulihan belum dikonfigurasi. Hubungi pengelola IRMADA."
+        candidates = parse_recovery_input(code, codes)
+        if not candidates:
+            return "Kode salah. Salin nilai RECOVERY_CODES dari proyek irmada di Vercel."
+        for candidate in candidates:
+            digest = hashlib.sha256(candidate.encode()).hexdigest()
+            used = conn.execute("""
+                INSERT INTO used_recovery_codes(digest) VALUES (%s)
+                ON CONFLICT DO NOTHING RETURNING digest
+            """, (digest,)).fetchone()
+            if used:
+                break
+        else:
             return invalid
         conn.execute("UPDATE admin_auth SET password_hash=%s, revision=revision+1 WHERE id=1",
                      (derive(password, token_hex(16)),))
