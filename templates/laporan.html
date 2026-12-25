@@ -96,16 +96,16 @@ let ditemukan = false
 
 rows.forEach(function(row){
 
-let nama = row.children[3].textContent.toLowerCase()
-let alamat = row.children[4].textContent.toLowerCase()
+let nama = row.children[4].textContent.toLowerCase()
+let alamat = row.children[6].textContent.toLowerCase()
 
 if(nama.includes(keyword) || alamat.includes(keyword)){
 
 ditemukan = true
 
-let namaAsli = row.children[3].textContent
-let alamatAsli = row.children[4].textContent
-let jiwa = row.children[8].textContent
+let namaAsli = row.children[4].textContent
+let alamatAsli = row.children[6].textContent
+let jiwa = row.children[10].textContent
 
 let item = document.createElement("a")
 
@@ -115,6 +115,7 @@ item.innerText = namaAsli + " — " + alamatAsli + " (" + jiwa + " jiwa)"
 
 item.onclick = function(){
 
+showPageFitrah(Math.floor(Array.from(rows).indexOf(row)/rowsPerPage)+1)
 row.scrollIntoView({
 behavior: "smooth",
 block: "center"
@@ -395,17 +396,17 @@ Total Keseluruhan
     <tr>
         
         <td>{{ loop.index }}</td>
-        <td>{{x[1]}}</td>  <!-- tanggal -->
-        <td>{{x[2]}}</td>  <!-- jam -->
-        <td>{{x[3]}}</td>  <!-- nama -->
-        <td>{{x[4]}}</td>  <!-- alamat -->
-        <td>{{x[5]}}</td>  <!-- rt -->
-        <td>{{x[6]}}</td>  <!-- rw -->
-        <td>{{x[7]}}</td>  <!-- kategori -->
-        <td>{{x[8]}}</td>  <!-- jiwa -->
-        <td>{{x[9]}}</td>  <!-- bungkus -->
-        <td>{{x[10]}}</td>  <!-- nik -->
-        <td>{{x[11]}}</td>  <!-- kecamatan -->
+        <td>{{x[1]}}</td>
+        <td>{{x[2]}}</td>
+        <td>{{x[3]}}</td>
+        <td>{{x[4]}}</td>
+        <td>{{x[5]}}</td>
+        <td>{{x[6]}}</td>
+        <td>{{x[7]}}</td>
+        <td>{{x[8]}}</td>
+        <td>{{x[9]}}</td>
+        <td>{{x[10]}}</td>
+        <td>{{x[11]}}</td>
         
         <td>
             
@@ -416,12 +417,7 @@ data-bs-target="#editFitrah{{x[0]}}">
 Edit
 </button>
 
-<a
-class="btn btn-danger btn-sm"
-href="/hapus_fitrah/{{x[0]}}"
-onclick="return confirm('Hapus data?')">
-Hapus
-</a>
+<form class="d-inline" action="/hapus_fitrah/{{x[0]}}" method="post" onsubmit="return confirm('Hapus data ini?')"><button class="btn btn-danger btn-sm">Hapus</button></form>
 
 </td>
 
@@ -509,12 +505,7 @@ data-bs-target="#editMaal{{x[0]}}">
 Edit
 </button>
 
-<a
-class="btn btn-danger btn-sm"
-href="/hapus_maal/{{x[0]}}"
-onclick="return confirm('Hapus data?')">
-Hapus
-</a>
+<form class="d-inline" action="/hapus_maal/{{x[0]}}" method="post" onsubmit="return confirm('Hapus data ini?')"><button class="btn btn-danger btn-sm">Hapus</button></form>
 </td>
 
 
@@ -586,7 +577,7 @@ Instansi
 
 <br>
 <label for="">Nik</label>
-<input type="text" name="nik" class="form-control" value="{{x[5]}}" required>
+<input type="text" name="nik" class="form-control" value="{{x[5]}}">
 <br>
 <label>Alamat</label>
 <input class="form-control" type="text" name="alamat" value="{{x[6]}}" required>
@@ -603,7 +594,7 @@ Instansi
 
 <br>
 <label for="">Kecamatan</label>
-<input class="form-control" type="text" name="kecamatan" value="{{x[9]}}" required>
+<input class="form-control" type="text" name="kecamatan" value="{{x[9]}}">
 
 <br>
 
@@ -658,13 +649,14 @@ Perorangan
 <option value="instansi" {% if x[3]=='instansi' %}selected{% endif %}>
 Instansi
 </option>
+</select>
 <br>
 <label>Nama</label>
 <input class="form-control" type="text" name="nama" value="{{x[4]}}" required>
 
 <br>
 <label for="">Nik</label>
-<input type="text" name="" class="form-control" name="nik" value="{{x[5]}}" required>
+<input type="text" class="form-control" name="nik" value="{{x[5]}}">
 <br>
 
 <label>Alamat</label>
@@ -680,15 +672,15 @@ Instansi
 
 <br>
 <label>Kecamatan</label>
-<input class="form-control" type="text" name="kecamatan" value="{{x[9]}}" required>
+<input class="form-control" type="text" name="kecamatan" value="{{x[9]}}">
 
 <br>
 <label class="form-label">Keterangan</label>
 <select class="form-select" name="jenis" required>
 
-    <option value="Zakat Maal">Zakat Maal</option>
-    <option value="Infaq">Infaq</option>
-    <option value="Shodaqoh">Shodaqoh</option>
+    <option value="Zakat Maal" {% if x[10]=='Zakat Maal' %}selected{% endif %}>Zakat Maal</option>
+    <option value="Infaq" {% if x[10]=='Infaq' %}selected{% endif %}>Infaq</option>
+    <option value="Shodaqoh" {% if x[10]=='Shodaqoh' %}selected{% endif %}>Shodaqoh</option>
 
 </select>
 
@@ -742,16 +734,16 @@ let ditemukan=false
 
 rows.forEach(function(row){
 
-let nama=row.children[3].textContent.toLowerCase()
-let alamat=row.children[4].textContent.toLowerCase()
+let nama=row.children[4].textContent.toLowerCase()
+let alamat=row.children[6].textContent.toLowerCase()
 
 if(nama.includes(keyword) || alamat.includes(keyword)){
 
 ditemukan=true
 
-let namaAsli=row.children[3].textContent
-let alamatAsli=row.children[4].textContent
-let jiwa=row.children[8].textContent
+let namaAsli=row.children[4].textContent
+let alamatAsli=row.children[6].textContent
+let jiwa=row.children[10].textContent
 
 let item=document.createElement("a")
 

@@ -267,7 +267,7 @@ Rp {{ "{:,.0f}".format(total_uang).replace(",",".") }}
 
 <br>
 
-<!-- <div class="mb-3">
+<div class="mb-3">
 
 <label>Kategori</label>
 
@@ -281,7 +281,7 @@ Rp {{ "{:,.0f}".format(total_uang).replace(",",".") }}
 
 </select>
 
-</div> -->
+</div>
 
 
 <div class="mb-3">
@@ -325,6 +325,7 @@ Simpan Penyaluran
 <th>RT</th>
 <th>RW</th>
 <th>Kecamatan</th>
+<th>Kategori</th>
 <th>Jumlah Bungkus</th>
 <th>Tanda Tangan</th>
 <th>Aksi</th>
@@ -347,6 +348,7 @@ Simpan Penyaluran
 <td>{{ x[5] }}</td>
 <td>{{ x[6] }}</td>
 <td>{{ x[7] }}</td>
+<td>{{ x[10] }}</td>
 <td>{{ x[8] }}</td>
 <td>{{ x[9] }}</td>
 
@@ -357,11 +359,7 @@ Simpan Penyaluran
     Edit
     </button>
 
-    <a href="/hapus_penyaluran/{{x[0]}}" 
-       class="btn btn-danger btn-sm"
-       onclick="return confirm('Yakin mau hapus?')">
-       Hapus
-    </a>
+    <form class="d-inline" action="/hapus_penyaluran/{{x[0]}}" method="post" onsubmit="return confirm('Hapus data ini?')"><button class="btn btn-danger btn-sm">Hapus</button></form>
 </td>
 
 </tr>
@@ -468,7 +466,7 @@ RT 02 RW 01 Ajibarang Wetan
 <br>
 
 <label>Jumlah Bungkus</label>
-<input type="number" name="jumlah_bungkus" class="form-control" value="{{x[8]}}" required>
+<label>Kategori penerima</label><input class="form-control" name="kategori" value="{{x[10]}}" required><label>Bungkus</label><input type="number" name="jumlah_bungkus" class="form-control" value="{{x[8]}}" required>
 
 </div>
 

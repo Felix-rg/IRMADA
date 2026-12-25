@@ -1,0 +1,8 @@
+.env*
+*.db
+*.db-*
+*.sqlite*
+*.exe
+__pycache__/
+.pytest_cache/
+laporan_*.xlsx

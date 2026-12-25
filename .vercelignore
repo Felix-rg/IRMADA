@@ -1,0 +1,8 @@
+*.db
+*.exe
+__pycache__/
+laporan_*.xlsx
+seed.py
+init_db.py
+procfile
+tests/
